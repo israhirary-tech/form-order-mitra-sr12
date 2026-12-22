@@ -4,16 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#15803d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Order SR12">
+<meta name="format-detection" content="telephone=no">
 <title>Form Order Mitra SR12</title>
 <meta name="description" content="Form order mitra SR12 — Spotlight Learning Center Pekanbaru & Payakumbuh. Pilih produk, isi jumlah, kirim ke WhatsApp.">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/favicon-32.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
 <style>
 *{box-sizing:border-box}
 :root{--g:#15803d;--gd:#166534;--gl:#dcfce7;--bg:#f3f6f4;--tx:#1f2937;--mu:#6b7280;--bd:#e5e7eb;--wa:#16a34a;--warm:#c2410c;--warmbg:#ffedd5}
 html,body{margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:16px;line-height:1.4;padding-bottom:120px}
-header{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;padding:18px 16px 16px}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--tx);font-size:16px;line-height:1.4;padding-bottom:calc(120px + env(safe-area-inset-bottom))}
+header{background:linear-gradient(135deg,var(--g),var(--gd));color:#fff;padding:calc(18px + env(safe-area-inset-top)) 16px 16px}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:48px;height:48px;border-radius:12px;background:#F8FAF7;flex:0 0 auto;box-shadow:0 1px 2px rgba(0,0,0,.12)}
 header h1{margin:0;font-size:22px}
 header p{margin:4px 0 0;font-size:13px;opacity:.9}
+.install{display:none;background:#fff;border-bottom:1px solid var(--bd);padding:10px 12px}
+.install.show{display:block}
+.install-in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.install-copy{flex:1;min-width:0}
+.install-copy b{display:block;font-size:14px;color:var(--gd)}
+.install-copy span{display:block;font-size:12px;color:var(--mu);margin-top:2px}
+.install-btn{flex:0 0 auto;border:0;background:var(--g);color:#fff;border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:40px;white-space:nowrap}
+.install-x{flex:0 0 auto;border:0;background:#f3f4f6;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer;color:#4b5563}
+.ios-steps{margin:8px 0 0;padding-left:20px}
+.ios-steps li{margin:10px 0;line-height:1.45}
+.update{display:none;position:fixed;left:12px;right:12px;bottom:calc(86px + env(safe-area-inset-bottom));z-index:40;max-width:720px;margin:0 auto;background:#14532d;color:#fff;border-radius:12px;padding:10px 12px;align-items:center;gap:10px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.update.show{display:flex}
+.update span{flex:1;font-size:13px}
+.update button{border:0;background:#fff;color:#14532d;border-radius:8px;padding:8px 10px;font-weight:700;cursor:pointer}
 .wrap{max-width:720px;margin:0 auto;padding:0 12px}
 .card{background:#fff;border:1px solid var(--bd);border-radius:14px;padding:14px;margin:12px 0;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .card h2{margin:0 0 10px;font-size:16px;color:var(--gd)}
@@ -26,6 +50,8 @@ input[type=text]:focus,input[type=search]:focus{border-color:var(--g);box-shadow
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill{border:1.5px solid var(--bd);background:#fff;border-radius:999px;padding:10px 14px;font-size:14px;cursor:pointer;min-height:44px;color:var(--tx)}
 .pill.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.pill.off,.pill:disabled{opacity:.48;cursor:not-allowed;background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb}
+.note.lock{color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px}
 details{margin-top:12px;background:#f9fafb;border-radius:10px;padding:10px 12px;font-size:13px}
 details summary{cursor:pointer;font-weight:600;color:var(--gd)}
 details ul{margin:8px 0 0;padding-left:18px}
@@ -80,16 +106,32 @@ details ul{margin:8px 0 0;padding-left:18px}
 .tot div{display:flex;justify-content:space-between;padding:3px 0}
 .tot .big{font-size:17px;font-weight:800;color:var(--gd);border-top:1px solid var(--bd);margin-top:6px;padding-top:8px}
 .sf{padding:12px 16px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);display:flex;gap:8px}
-.toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;display:none;max-width:90%;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(140px + env(safe-area-inset-bottom));transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:60;display:none;max-width:90%;text-align:center}
+@media (max-width:420px){
+.install-in{flex-wrap:wrap}
+.install-btn{flex:1}
+}
 .toast.show{display:block}
 footer{text-align:center;color:var(--mu);font-size:12px;padding:16px}
 </style>
 </head>
 <body>
 <header><div class="wrap" style="padding:0">
+<div class="brand">
+<img src="./icons/icon-192.png" width="48" height="48" alt="">
+<div>
 <h1>Form Order Mitra SR12</h1>
 <p>Spotlight Learning Center — Pekanbaru &amp; Payakumbuh</p>
+</div>
+</div>
 </div></header>
+<div class="install" id="installBanner">
+<div class="install-in">
+<div class="install-copy"><b id="installTitle">Pasang aplikasi</b><span id="installText">Buka form order lebih cepat dari layar utama HP.</span></div>
+<button class="install-btn" id="installBtn" type="button">Pasang Aplikasi</button>
+<button class="install-x" id="installDismiss" type="button" aria-label="Tutup">✕</button>
+</div>
+</div>
 <main class="wrap">
 <section class="card" id="mitraCard">
 <h2>Data Mitra</h2>
@@ -100,6 +142,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:16px}
 <label class="lb">Level / Diskon</label>
 <div class="pills" id="level"></div>
 <p class="note" id="tierNote"></p>
+<p class="note lock" id="unlockNote" hidden></p>
 <details>
 <summary>Minimal order pertama (Kode Etik)</summary>
 <ul>
@@ -137,6 +180,19 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:16px}
 <button class="b1" id="wa2" type="button">Kirim ke WhatsApp</button>
 </div>
 </div></div>
+<div class="modal" id="iosModal"><div class="sheet">
+<div class="sh"><h3>Pasang di iPhone</h3><button class="x" id="iosClose" type="button" aria-label="Tutup">✕</button></div>
+<div class="sb">
+<p>Agar form order tampil seperti aplikasi di layar utama, ikuti 2 langkah ini di Safari:</p>
+<ol class="ios-steps">
+<li>Ketuk ikon <b>Bagikan</b> (Share) di Safari — biasanya kotak dengan panah ke atas.</li>
+<li>Pilih <b>Tambah ke Layar Utama</b> / <b>Add to Home Screen</b>, lalu ketuk <b>Tambah</b>.</li>
+</ol>
+<p class="note">Setelah terpasang, buka ikon <b>Order SR12</b> di layar utama. Tidak perlu mengunduh dari toko aplikasi.</p>
+</div>
+<div class="sf"><button class="b1" id="iosDone" type="button">Mengerti</button></div>
+</div></div>
+<div class="update" id="updateBanner"><span>Ada pembaruan harga atau produk. Muat ulang agar data terbaru tampil.</span><button type="button" id="updateReload">Muat ulang</button></div>
 <div class="toast" id="toast"></div>
 <script>
 var PRODUCTS = [{"id":"KBB 100 ML|PCS","k":"KBB 100 ML","n":"SR Kiddos Bubble bath 100 ml","u":"PCS","c":"Baby Care","p":35000,"b":"Kiddos"},{"id":"KBB300|PCS","k":"KBB300","n":"SR Kiddos Bubble Bath 300 ml","u":"PCS","c":"Baby Care","p":58000,"b":"Kiddos"},{"id":"KLT|PCS","k":"KLT","n":"SR Kiddos Lotion Telon Bidara 100 ml","u":"PCS","c":"Baby Care","p":40000,"b":"Kiddos"},{"id":"KSC|PCS","k":"KSC","n":"SR Kiddos Shampoo & Conditioner 100 ml","u":"PCS","c":"Baby Care","p":52000,"b":"Kiddos"},{"id":"KSC300|PCS","k":"KSC300","n":"SR Kiddos Shampoo & Conditioner 300 ml","u":"PCS","c":"Baby Care","p":115500,"b":"Kiddos"},{"id":"BDSCRBINMT|PCS","k":"BDSCRBINMT","n":"Body Scrub I Need Me Time","u":"PCS","c":"Body Care","p":91000},{"id":"BDSCRBPATG|PCS","k":"BDSCRBPATG","n":"Body Scrub Playing At The Garden","u":"PCS","c":"Body Care","p":72500},{"id":"BDSCRBSBC|PCS","k":"BDSCRBSBC","n":"Body Scrub Sweet Berry Crush","u":"PCS","c":"Body Care","p":77000},{"id":"BDSRMNMT|PCS","k":"BDSRMNMT","n":"Body Serum I Need Me Time","u":"PCS","c":"Body Care","p":72000},{"id":"BDSRMPATG|PCS","k":"BDSRMPATG","n":"Body Serum Playing At The Garden","u":"PCS","c":"Body Care","p":69000},{"id":"BDSRMSBC|PCS","k":"BDSRMSBC","n":"Body Serum Sweet Berry Crush","u":"PCS","c":"Body Care","p":69000},{"id":"BW100|PCS","k":"BW100","n":"Body Wash Aloe Vera Tube 100 ml","u":"PCS","c":"Body Care","p":31500},{"id":"BW250|PCS","k":"BW250","n":"Body Wash Aloe Vera Tube 250 ml","u":"PCS","c":"Body Care","p":63000},{"id":"BWC100|PCS","k":"BWC100","n":"Body Wash Black Coffee Tube 100 ml","u":"PCS","c":"Body Care","p":31500.2},{"id":"BWC250|PCS","k":"BWC250","n":"Body wash Black Coffee Tube 250 ml","u":"PCS","c":"Body Care","p":63000},{"id":"DPL|PCS","k":"DPL","n":"Deodorant Premium Extra Lime","u":"PCS","c":"Body Care","p":63000},{"id":"DS|PCS","k":"DS","n":"Deodorant Spray","u":"PCS","c":"Body Care","p":42000},{"id":"LBLT100|PCS","k":"LBLT100","n":"Lightening Body Lotion Tube 100 ml","u":"PCS","c":"Body Care","p":80500},{"id":"LBLT50|PCS","k":"LBLT50","n":"Lightening Body Lotion Tube 50 ml","u":"PCS","c":"Body Care","p":37000},{"id":"MOB|PCS","k":"MOB","n":"Massage Oil Bulus 20 ml","u":"PCS","c":"Body Care","p":130000},{"id":"PMSSMNJ|PCS","k":"PMSSMNJ","n":"Paket Miss Manja Wash-Spray","u":"PCS","c":"Body Care","p":100000},{"id":"PGC|PCS","k":"PGC","n":"Pasta Gigi Charcoal","u":"PCS","c":"Body Care","p":48000},{"id":"PGS|PCS","k":"PGS","n":"Pasta Gigi Siwak & Sirih","u":"PCS","c":"Body Care","p":67000},{"id":"BL|PCS","k":"BL","n":"SR12 Body Lotion","u":"PCS","c":"Body Care","p":48500},{"id":"WNBL|PCS","k":"WNBL","n":"Whitening Night Body Lotion with Sakura","u":"PCS","c":"Body Care","p":84000},{"id":"CMT|PCS","k":"CMT","n":"Coffee Mask Tube","u":"PCS","c":"Face Mask","p":82000},{"id":"KPMP|PCS","k":"KPMP","n":"Kefir Peeling Mask Powder","u":"PCS","c":"Face Mask","p":42000},{"id":"MCM|PCS","k":"MCM","n":"Mugwort Clay Mask","u":"PCS","c":"Face Mask","p":73500},{"id":"SMA|PCS","k":"SMA","n":"Sheet Mask Acne","u":"PCS","c":"Face Mask","p":63000},{"id":"SMB|PCS","k":"SMB","n":"Sheet Mask Brightening","u":"PCS","c":"Face Mask","p":63000},{"id":"CS|PCS","k":"CS","n":"Coffee Soap","u":"PCS","c":"Face Wash","p":23000},{"id":"DSSB|PCS","k":"DSSB","n":"DNA Salmon Soap Bar","u":"PCS","c":"Face Wash","p":44000},{"id":"FFG|PCS","k":"FFG","n":"Facial Foam Glutation with Collagen","u":"PCS","c":"Face Wash","p":92000},{"id":"FWB|PCS","k":"FWB","n":"Facial Wash Bulus","u":"PCS","c":"Face Wash","p":58000},{"id":"FWC|PCS","k":"FWC","n":"Facial Wash Coffee","u":"PCS","c":"Face Wash","p":77500},{"id":"FWGT|PCS","k":"FWGT","n":"Facial Wash Green Tea","u":"PCS","c":"Face Wash","p":72500},{"id":"FWH|PCS","k":"FWH","n":"Facial Wash Honey","u":"PCS","c":"Face Wash","p":75500},{"id":"FWWG|PCS","k":"FWWG","n":"Facial wash with Green Tea 100 ml","u":"PCS","c":"Face Wash","p":47500},{"id":"FWWG 250ml|PCS","k":"FWWG 250ml","n":"Facial wash with Green Tea 250 ml","u":"PCS","c":"Face Wash","p":84000},{"id":"HS|PCS","k":"HS","n":"Honey Soap","u":"PCS","c":"Face Wash","p":25000},{"id":"MJSB|PCS","k":"MJSB","n":"Majie Bar Soap","u":"PCS","c":"Face Wash","p":27500},{"id":"RS|PCS","k":"RS","n":"Rice Soap","u":"PCS","c":"Face Wash","p":25000},{"id":"SB|PCS","k":"SB","n":"Sabun Bulus","u":"PCS","c":"Face Wash","p":28000},{"id":"SACTEASB|PCS","k":"SACTEASB","n":"Sactea Bar Soap","u":"PCS","c":"Face Wash","p":27500},{"id":"SICADSB|PCS","k":"SICADSB","n":"Sicad Bar Soap","u":"PCS","c":"Face Wash","p":27500},{"id":"ASHM|PCS","k":"ASHM","n":"Alorise Shampoo 100ml","u":"PCS","c":"Hair Care","p":37000},{"id":"ASH280|PCS","k":"ASH280","n":"Alorise Shampoo 280ml","u":"PCS","c":"Hair Care","p":89500},{"id":"CFS100|PCS","k":"CFS100","n":"Coconut Fresh Shampoo 100 ml","u":"PCS","c":"Hair Care","p":37000},{"id":"CFS280ml|PCS","k":"CFS280ml","n":"Coconut Fresh Shampoo 280 ML","u":"PCS","c":"Hair Care","p":89500},{"id":"HCNP|PCS","k":"HCNP","n":"Hair Conditioner non Parfum 125 ml","u":"PCS","c":"Hair Care","p":71500},{"id":"HCP|PCS","k":"HCP","n":"Hair Conditioner with Parfum 125 ml","u":"PCS","c":"Hair Care","p":71500},{"id":"HSWJO|PCS","k":"HSWJO","n":"Hair Serum With Jasmine Oil","u":"PCS","c":"Hair Care","p":36000},{"id":"HSWRO|PCS","k":"HSWRO","n":"Hair Serum With Rose Oil","u":"PCS","c":"Hair Care","p":36000},{"id":"HTPSAD|PCS","k":"HTPSAD","n":"Hair Tonic Protection Spray Anti Dandruff","u":"PCS","c":"Hair Care","p":185000},{"id":"GMC200|PCS","k":"GMC200","n":"Go Milku Coklat 200 gr","u":"PCS","c":"Herbal","p":57000},{"id":"GMC600|PCS","k":"GMC600","n":"Go Milku Coklat 600 gr","u":"PCS","c":"Herbal","p":142000},{"id":"GMG200|PCS","k":"GMG200","n":"Go Milku Gold 200 gr","u":"PCS","c":"Herbal","p":60000},{"id":"GMG600|PCS","k":"GMG600","n":"Go Milku Gold 600 gr","u":"PCS","c":"Herbal","p":146500},{"id":"GMO200|PCS","k":"GMO200","n":"Go Milku Original 200 gr","u":"PCS","c":"Herbal","p":57000},{"id":"GMO600|PCS","k":"GMO600","n":"Go Milku Original 600 gr","u":"PCS","c":"Herbal","p":142000},{"id":"GMS200|PCS","k":"GMS200","n":"Go Milku Strawberry 200 gr","u":"PCS","c":"Herbal","p":57000},{"id":"GMS600|PCS","k":"GMS600","n":"Go Milku Strawberry 600 gr","u":"PCS","c":"Herbal","p":142000},{"id":"HBTS|PCS","k":"HBTS","n":"Habbatussauda","u":"PCS","c":"Herbal","p":140000},{"id":"LM250|PCS","k":"LM250","n":"Lemonkuh 250 ml","u":"PCS","c":"Herbal","p":81000},{"id":"LM500|PCS","k":"LM500","n":"Lemonkuh 500 ml","u":"PCS","c":"Herbal","p":114000},{"id":"MB140|PCS","k":"MB140","n":"Madu Baduy 140 gr","u":"PCS","c":"Herbal","p":60000},{"id":"MB300|PCS","k":"MB300","n":"Madu Baduy 300 gr","u":"PCS","c":"Herbal","p":110000},{"id":"MNJK|PCS","k":"MNJK","n":"Manja SR12 Kapsul 60 kapsul","u":"PCS","c":"Herbal","p":85000},{"id":"MNJ|PCS","k":"MNJ","n":"Manja SR12 Pil 60 Butir","u":"PCS","c":"Herbal","p":73500},{"id":"MP|PCS","k":"MP","n":"Maxi Propolis 10 ml","u":"PCS","c":"Herbal","p":138000},{"id":"SS|PCS","k":"SS","n":"Salimah Slim 60 Kapsul","u":"PCS","c":"Herbal","p":70000},{"id":"SK350|PCS","k":"SK350","n":"Sari Kurma SR12 Al Barokah 350 gr","u":"PCS","c":"Herbal","p":79000},{"id":"SYR100|PCS","k":"SYR100","n":"Shiyou Raspberry 100g","u":"PCS","c":"Herbal","p":89500},{"id":"SYR|PCS","k":"SYR","n":"Shiyou Raspberry 200g","u":"PCS","c":"Herbal","p":157500},{"id":"SRS|PCS","k":"SRS","n":"Shiyou Raspberry Sachet","u":"PCS","c":"Herbal","p":195000},{"id":"STV15|PCS","k":"STV15","n":"Stevia SR12 15 ml","u":"PCS","c":"Herbal","p":75000},{"id":"STV05|PCS","k":"STV05","n":"Stevia SR12 5 ml","u":"PCS","c":"Herbal","p":45000},{"id":"VK|PCS","k":"VK","n":"V-CO Kapsul 100 Kapsul","u":"PCS","c":"Herbal","p":68000},{"id":"V100|PCS","k":"V100","n":"V-CO Oil 100 ml","u":"PCS","c":"Herbal","p":62000},{"id":"V250|PCS","k":"V250","n":"V-CO Oil 250 ml","u":"PCS","c":"Herbal","p":113500},{"id":"V60|PCS","k":"V60","n":"V-CO Oil 60 ml","u":"PCS","c":"Herbal","p":48000},{"id":"BFE|PCS","k":"BFE","n":"Booperi Fantasy EDP 30ml","u":"PCS","c":"Kosmetik","p":61000},{"id":"BME|PCS","k":"BME","n":"Booperi Misteriosa EDP 30ml","u":"PCS","c":"Kosmetik","p":61000},{"id":"BSA|PCS","k":"BSA","n":"Booperi Secret Amor EDP 100 ml","u":"PCS","c":"Kosmetik","p":295000},{"id":"BVR|PCS","k":"BVR","n":"Booperi Vanilla Romance EDP 100 ml","u":"PCS","c":"Kosmetik","p":295000},{"id":"DCB|PCS","k":"DCB","n":"Daily Cover Beige","u":"PCS","c":"Kosmetik","p":110000},{"id":"DCN|PCS","k":"DCN","n":"Daily Cover Natural","u":"PCS","c":"Kosmetik","p":110000},{"id":"DCS|PCS","k":"DCS","n":"Daily Cover Sheer Pink","u":"PCS","c":"Kosmetik","p":110000},{"id":"LMHBM4|PCS","k":"LMHBM4","n":"Lip Matte Cream Honey Berry 4 gr","u":"PCS","c":"Kosmetik","p":105000},{"id":"LMSPB4|PCS","k":"LMSPB4","n":"Lip Matte Sweet Pink 4 gr","u":"PCS","c":"Kosmetik","p":105000},{"id":"LMCSB|PCS","k":"LMCSB","n":"Lip Mousse Cream Sweet Brown","u":"PCS","c":"Kosmetik","p":67000},{"id":"LP|PCS","k":"LP","n":"Lip Potion","u":"PCS","c":"Kosmetik","p":50000},{"id":"LTP|PCS","k":"LTP","n":"LIP TREATMENT PACKAGE","u":"PCS","c":"Kosmetik","p":115000},{"id":"MCN|PCS","k":"MCN","n":"Matte Cover Natural Loose Powder","u":"PCS","c":"Kosmetik","p":92000},{"id":"NPG|PCS","k":"NPG","n":"Nail Polish Peel Off Grey","u":"PCS","c":"Kosmetik","p":52500},{"id":"NPLa|PCS","k":"NPLa","n":"Nail Polish Peel Off Lavender","u":"PCS","c":"Kosmetik","p":52500},{"id":"NPLi|PCS","k":"NPLi","n":"Nail Polish Peel Off Lilac","u":"PCS","c":"Kosmetik","p":52500},{"id":"NPM|PCS","k":"NPM","n":"Nail Polish Peel Off Maroon","u":"PCS","c":"Kosmetik","p":52500},{"id":"NPN|PCS","k":"NPN","n":"Nail Polish Peel Off Nude","u":"PCS","c":"Kosmetik","p":52500},{"id":"NPP|PCS","k":"NPP","n":"Nail Polish Peel Off Pink","u":"PCS","c":"Kosmetik","p":52500},{"id":"NPSB|PCS","k":"NPSB","n":"Nail Polish Peel Off Sky Blue","u":"PCS","c":"Kosmetik","p":52500},{"id":"NPT|PCS","k":"NPT","n":"Nail Polish Peel Off Turquoise","u":"PCS","c":"Kosmetik","p":52500},{"id":"NRW100|PCS","k":"NRW100","n":"Nature Rose Water 100 ml","u":"PCS","c":"Kosmetik","p":52500},{"id":"NRW60|PCS","k":"NRW60","n":"Nature Rose Water 60 ml","u":"PCS","c":"Kosmetik","p":38000},{"id":"NSW100ML|PCS","k":"NSW100ML","n":"Nature secret water 100ml","u":"PCS","c":"Kosmetik","p":52500},{"id":"NSW60ml|PCS","k":"NSW60ml","n":"Nature Secret Water 60 ml","u":"PCS","c":"Kosmetik","p":38000},{"id":"PCBB|PCS","k":"PCBB","n":"Perfect Cover BB Cream Natural Beige","u":"PCS","c":"Kosmetik","p":90000},{"id":"PCBP|PCS","k":"PCBP","n":"Perfect Cream Blush On Peach","u":"PCS","c":"Kosmetik","p":40000},{"id":"PCBPi|PCS","k":"PCBPi","n":"Perfect Cream Blush On Pink","u":"PCS","c":"Kosmetik","p":40000},{"id":"PCI|PCS","k":"PCI","n":"Perfect Cushion Ivory","u":"PCS","c":"Kosmetik","p":195000},{"id":"PCN|PCS","k":"PCN","n":"Perfect Cushion Natural","u":"PCS","c":"Kosmetik","p":203500},{"id":"RPCI|PCS","k":"RPCI","n":"Refill Perfect Cushion Ivory","u":"PCS","c":"Kosmetik","p":126000},{"id":"RPCN|PCS","k":"RPCN","n":"Refill Perfect Cushion Natural","u":"PCS","c":"Kosmetik","p":126000},{"id":"EB2in1|PCS","k":"EB2in1","n":"SR12 Skincare Perfect Eye 2 in 1","u":"PCS","c":"Kosmetik","p":121000},{"id":"SPEY|PCS","k":"SPEY","n":"SR12 Skincare Perfect Eye Brow","u":"PCS","c":"Kosmetik","p":68500},{"id":"SBL|PCS","k":"SBL","n":"Sunblock","u":"PCS","c":"Kosmetik","p":58000},{"id":"SC|PCS","k":"SC","n":"Suncare Lotion","u":"PCS","c":"Kosmetik","p":55500},{"id":"WMC|PCS","k":"WMC","n":"Whitening Moisturrizing Cream","u":"PCS","c":"Kosmetik","p":94500},{"id":"CLBMLC|PCS","k":"CLBMLC","n":"Cherry Lip Balm Moisturizer & Lip Colour","u":"PCS","c":"Lip Care","p":42000},{"id":"LCC|PCS","k":"LCC","n":"Lip Care Cherry","u":"PCS","c":"Lip Care","p":37000},{"id":"LCN|PCS","k":"LCN","n":"Lip Care Natural","u":"PCS","c":"Lip Care","p":36500},{"id":"LCM01|PCS","k":"LCM01","n":"Lip Cream 01 2 gr","u":"PCS","c":"Lip Care","p":55000},{"id":"LCM04|PCS","k":"LCM04","n":"Lip Cream 04 2 gr","u":"PCS","c":"Lip Care","p":58000},{"id":"LCM13|PCS","k":"LCM13","n":"Lip Cream 13 2 gr","u":"PCS","c":"Lip Care","p":58000},{"id":"LCCMM|PCS","k":"LCCMM","n":"Lip Cream Cherish Me 2 gr","u":"PCS","c":"Lip Care","p":55000},{"id":"LGM|PCS","k":"LGM","n":"Lip Glow Serum 2 gr","u":"PCS","c":"Lip Care","p":52500},{"id":"LMHBM|PCS","k":"LMHBM","n":"Lip Matte Cream Honey Berry 2 gr","u":"PCS","c":"Lip Care","p":65000},{"id":"LMNBM|PCS","k":"LMNBM","n":"Lip Matte Cream Nude Berry 2 gr","u":"PCS","c":"Lip Care","p":65000},{"id":"LMSPM|PCS","k":"LMSPM","n":"Lip Matte Cream Sweet Pink 2 gr","u":"PCS","c":"Lip Care","p":65000},{"id":"LMC|PCS","k":"LMC","n":"Lip Mousse Cream 2 gr","u":"PCS","c":"Lip Care","p":66000},{"id":"LMCRP|PCS","k":"LMCRP","n":"Lip Mousse Cream Rose Pink 2 gr","u":"PCS","c":"Lip Care","p":68000},{"id":"LSEM|PCS","k":"LSEM","n":"Lip Scrub Exfoliator & Moisturizer","u":"PCS","c":"Lip Care","p":39000},{"id":"LTGS|PCS","k":"LTGS","n":"Lip Tint Gel Sweet Orange 2 gr","u":"PCS","c":"Lip Care","p":52500},{"id":"LGS01|PCS","k":"LGS01","n":"SR12 Lip Gloss Stick Goddess 01","u":"PCS","c":"Lip Care","p":49500},{"id":"LGS04|PCS","k":"LGS04","n":"SR12 Lip Gloss Stick Princess 04","u":"PCS","c":"Lip Care","p":49500},{"id":"GMill100|PCS","k":"GMill100","n":"Glow Mill 100 gr","u":"PCS","c":"MNM","p":87000},{"id":"GMill200|PCS","k":"GMill200","n":"Glow Mill 200 gr","u":"PCS","c":"MNM","p":153000},{"id":"BCPE20|PCS","k":"BCPE20","n":"Booperi Cherry Pop EDP 20 ml","u":"PCS","c":"Personal Care","p":45000},{"id":"BTBE20|PCS","k":"BTBE20","n":"Booperi Tea Blush EDP 20 ml","u":"PCS","c":"Personal Care","p":45000},{"id":"BVOE20|PCS","k":"BVOE20","n":"Booperi Velvet Oud EDP 20 ml","u":"PCS","c":"Personal Care","p":45000},{"id":"IT0009|PAK","k":"IT0009","n":"Deodorant For Men","u":"PAK","c":"Personal Care","p":1260000},{"id":"IT0009|PCS","k":"IT0009","n":"Deodorant For Men","u":"PCS","c":"Personal Care","p":63000},{"id":"MMS|PCS","k":"MMS","n":"Miss Manja Spray","u":"PCS","c":"Personal Care","p":57000},{"id":"IT0008|PCS","k":"IT0008","n":"Miss Manja Wash","u":"PCS","c":"Personal Care","p":57000},{"id":"PGC170|PCS","k":"PGC170","n":"Pasta Gigi Charchoal 170g","u":"PCS","c":"Personal Care","p":60000},{"id":"PGS170|PCS","k":"PGS170","n":"Pasta Gigi Siwak dan Sirih 170 gr","u":"PCS","c":"Personal Care","p":82000},{"id":"PBPSA|PCS","k":"PBPSA","n":"Perfume Booperi Premium Secret Amor","u":"PCS","c":"Personal Care","p":350000},{"id":"PBPVR|PCS","k":"PBPVR","n":"Perfume Booperi Premium Vanilla Romance","u":"PCS","c":"Personal Care","p":350000},{"id":"IT0006|PCS","k":"IT0006","n":"Sunscreen Gel SPF 50","u":"PCS","c":"Personal Care","p":115000},{"id":"AC|PCS","k":"AC","n":"Acne Cream","u":"PCS","c":"Skincare","p":85000},{"id":"ASN|PCS","k":"ASN","n":"Acne Serum 20 ml","u":"PCS","c":"Skincare","p":115500},{"id":"AT|PCS","k":"AT","n":"Acne Toner 60 ml","u":"PCS","c":"Skincare","p":100000},{"id":"ATTN|PCS","k":"ATTN","n":"Acne Totol Tube 10 gr","u":"PCS","c":"Skincare","p":59000},{"id":"BFPS12|PCS","k":"BFPS12","n":"Beauty Feeling Peeling Serum 12%","u":"PCS","c":"Skincare","p":57000},{"id":"BDC|PCS","k":"BDC","n":"Brightening Day Cream 10 gr","u":"PCS","c":"Skincare","p":121000},{"id":"BNC|PCS","k":"BNC","n":"Brightening Night Cream 10 gr","u":"PCS","c":"Skincare","p":121000},{"id":"CRM|PCS","k":"CRM","n":"Ceramide","u":"PCS","c":"Skincare","p":93500},{"id":"CP2|PCS","k":"CP2","n":"Copper Peptide 2%","u":"PCS","c":"Skincare","p":185000},{"id":"DSDC|PCS","k":"DSDC","n":"DNA Salmon Day Cream","u":"PCS","c":"Skincare","p":112500},{"id":"DSNC|PCS","k":"DSNC","n":"DNA Salmon Night Cream","u":"PCS","c":"Skincare","p":112500},{"id":"FOS|PCS","k":"FOS","n":"Face Oil Serum","u":"PCS","c":"Skincare","p":125000},{"id":"GGSS|PCS","k":"GGSS","n":"Glow Glass Skin Single","u":"PCS","c":"Skincare","p":194500},{"id":"LS|PCS","k":"LS","n":"Lightening Serum","u":"PCS","c":"Skincare","p":147000},{"id":"MW|PCS","k":"MW","n":"Micellar Water 100 ml","u":"PCS","c":"Skincare","p":47500},{"id":"MCT|PCS","k":"MCT","n":"Milk Cleanser Tube","u":"PCS","c":"Skincare","p":70500},{"id":"DNA|PCS","k":"DNA","n":"Paket DNA Salmon","u":"PCS","c":"Skincare","p":253000},{"id":"RSD|PCS","k":"RSD","n":"Revitalizing Serum by SR12 Drops","u":"PCS","c":"Skincare","p":91500},{"id":"SR|PCS","k":"SR","n":"Serum Retinol 20 ml","u":"PCS","c":"Skincare","p":147000},{"id":"SEDC|PCS","k":"SEDC","n":"Spot Essence Day Cream","u":"PCS","c":"Skincare","p":136500},{"id":"SENC|PCS","k":"SENC","n":"Spot Essence Night Cream","u":"PCS","c":"Skincare","p":136500},{"id":"TA|PCS","k":"TA","n":"Toner AHA","u":"PCS","c":"Skincare","p":73500},{"id":"TB|PCS","k":"TB","n":"Toner BHA","u":"PCS","c":"Skincare","p":88000},{"id":"TC|PCS","k":"TC","n":"Toner Chamomille 60 ml","u":"PCS","c":"Skincare","p":63000},{"id":"SGMCN|PAK","k":"SGMCN","n":"Sachet SR12 Go Milku Coklat (N)","u":"PAK","c":"Susu","p":231500},{"id":"SGMCN|Renteng","k":"SGMCN","n":"Sachet SR12 Go Milku Coklat (N)","u":"Renteng","c":"Susu","p":70000},{"id":"SGMCN|Sachet","k":"SGMCN","n":"Sachet SR12 Go Milku Coklat (N)","u":"Sachet","c":"Susu","p":7500},{"id":"SGMGN|PAK","k":"SGMGN","n":"Sachet SR12 Go Milku Gold (N)","u":"PAK","c":"Susu","p":236000},{"id":"SGMGN|Renteng","k":"SGMGN","n":"Sachet SR12 Go Milku Gold (N)","u":"Renteng","c":"Susu","p":70000},{"id":"SGMGN|Sachet","k":"SGMGN","n":"Sachet SR12 Go Milku Gold (N)","u":"Sachet","c":"Susu","p":7500},{"id":"SGMON|PAK","k":"SGMON","n":"Sachet SR12 Go Milku Original (N)","u":"PAK","c":"Susu","p":231500},{"id":"SGMON|Renteng","k":"SGMON","n":"Sachet SR12 Go Milku Original (N)","u":"Renteng","c":"Susu","p":70000},{"id":"SGMON|Sachet","k":"SGMON","n":"Sachet SR12 Go Milku Original (N)","u":"Sachet","c":"Susu","p":7500},{"id":"SGMSN|PAK","k":"SGMSN","n":"Sachet SR12 Go Milku Strawberry (N)","u":"PAK","c":"Susu","p":231500},{"id":"SGMSN|Renteng","k":"SGMSN","n":"Sachet SR12 Go Milku Strawberry (N)","u":"Renteng","c":"Susu","p":70000},{"id":"SGMSN|Sachet","k":"SGMSN","n":"Sachet SR12 Go Milku Strawberry (N)","u":"Sachet","c":"Susu","p":7500}];
@@ -160,6 +216,7 @@ try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object
  if(LEVELS.some(function(l){return l.id===s.level}))state.level=s.level;
  if(s.qty&&typeof s.qty==="object"){for(var k in s.qty){var v=parseInt(s.qty[k],10);if(v>0&&PRODUCTS.some(function(p){return p.id===k}))state.qty[k]=v;}}
 }}catch(e){}
+var MIN_NET_UNLOCK=500000;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -191,10 +248,45 @@ function tierNoteText(l){
 }
 var byId={};PRODUCTS.forEach(function(p){byId[p.id]=p});
 var cats=[];PRODUCTS.forEach(function(p){if(cats.indexOf(p.c)<0)cats.push(p.c)});cats.sort(function(a,b){return a.localeCompare(b)});
+function levelById(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];return LEVELS[2]}
+function totalsFor(l){var jenis=0,qty=0,sub=0,lines=[],sr12Sub=0,kiddosSub=0,sr12Pot=0,kiddosPot=0,hasSr12=false,hasKiddos=false;
+ PRODUCTS.forEach(function(p){var q=state.qty[p.id]||0;if(q>0){
+  jenis++;qty+=q;var st=r2(p.p*q);var kid=isKiddos(p);var pct=itemPct(p,l);var pot=r2(st*pct/100);var pay=r2(st-pot);
+  sub+=st;if(kid){hasKiddos=true;kiddosSub+=st;kiddosPot+=pot}else{hasSr12=true;sr12Sub+=st;sr12Pot+=pot}
+  lines.push({p:p,q:q,st:st,kid:kid,pct:pct,pot:pot,pay:pay})}});
+ sub=r2(sub);sr12Sub=r2(sr12Sub);kiddosSub=r2(kiddosSub);sr12Pot=r2(sr12Pot);kiddosPot=r2(kiddosPot);
+ var pot=r2(sr12Pot+kiddosPot);
+ return{jenis:jenis,qty:qty,sub:sub,pct:l.pct,kiddosPct:l.kiddosPct,pot:pot,total:r2(sub-pot),lines:lines,
+  sr12Sub:sr12Sub,kiddosSub:kiddosSub,sr12Pot:sr12Pot,kiddosPot:kiddosPot,hasSr12:hasSr12,hasKiddos:hasKiddos,mixed:hasSr12&&hasKiddos}}
+function netAt(id){return totalsFor(levelById(id)).total}
+function isLevelLocked(id){return (id==="subagen"||id==="agen")&&netAt(id)<MIN_NET_UNLOCK}
+function enforceLevelUnlock(showToast){
+ if((state.level==="subagen"||state.level==="agen")&&isLevelLocked(state.level)){
+  state.level="reseller";save();
+  if(showToast)toast("Total setelah potongan di bawah Rp500.000. Level kembali ke Reseller 20% / Kiddos 18%.");
+  return true;
+ }
+ return false;
+}
+function unlockNoteText(){
+ var subLocked=isLevelLocked("subagen"),agenLocked=isLevelLocked("agen");
+ if(!subLocked&&!agenLocked)return"";
+ var msg="Potongan 30% & 40% aktif setelah total belanja setelah potongan minimal Rp500.000. Di bawah itu otomatis memakai potongan Reseller 20% / Kiddos 18%.";
+ if(subLocked){
+  var needSub=r2(MIN_NET_UNLOCK-netAt("subagen"));
+  if(needSub>0)msg+=" Kurang "+rp(needSub)+" lagi setelah potongan Sub Agen untuk membuka 30%.";
+ }else if(agenLocked){
+  var needAgen=r2(MIN_NET_UNLOCK-netAt("agen"));
+  if(needAgen>0)msg+=" Sub Agen 30% sudah terbuka. Kurang "+rp(needAgen)+" lagi setelah potongan Agen untuk membuka 40%.";
+ }
+ return msg;
+}
 function renderPills(){
  $("gudang").innerHTML=GUDANG.map(function(g){return'<button type="button" class="pill'+(state.gudang===g?' on':'')+'" data-g="'+g+'">'+g+'</button>'}).join("");
- $("level").innerHTML=LEVELS.map(function(l){return'<button type="button" class="pill'+(state.level===l.id?' on':'')+'" data-l="'+l.id+'">'+esc(levelPillLabel(l))+'</button>'}).join("");
+ $("level").innerHTML=LEVELS.map(function(l){var locked=isLevelLocked(l.id);
+  return'<button type="button" class="pill'+(state.level===l.id?' on':'')+(locked?' off':'')+'" data-l="'+l.id+'"'+(locked?' disabled aria-disabled="true"':'')+'>'+esc(levelPillLabel(l))+'</button>'}).join("");
  var note=$("tierNote");if(note)note.textContent=tierNoteText(level());
+ var unlock=$("unlockNote");if(unlock){var txt=unlockNoteText();unlock.textContent=txt;unlock.hidden=!txt}
 }
 function renderChips(){
  $("chips").innerHTML=["Semua"].concat(cats).map(function(c){return'<button type="button" class="chip'+(ui.cat===c?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join("");
@@ -219,16 +311,7 @@ function renderList(){
  var h="",last=null;arr.forEach(function(p){if(p.c!==last){h+='<div class="cat">'+esc(p.c)+'</div>';last=p.c}h+=itemHTML(p)});
  $("list").innerHTML=h;
 }
-function totals(){var jenis=0,qty=0,sub=0,lines=[],l=level();
- var sr12Sub=0,kiddosSub=0,sr12Pot=0,kiddosPot=0,hasSr12=false,hasKiddos=false;
- PRODUCTS.forEach(function(p){var q=state.qty[p.id]||0;if(q>0){
-  jenis++;qty+=q;var st=r2(p.p*q);var kid=isKiddos(p);var pct=itemPct(p,l);var pot=r2(st*pct/100);var pay=r2(st-pot);
-  sub+=st;if(kid){hasKiddos=true;kiddosSub+=st;kiddosPot+=pot}else{hasSr12=true;sr12Sub+=st;sr12Pot+=pot}
-  lines.push({p:p,q:q,st:st,kid:kid,pct:pct,pot:pot,pay:pay})}});
- sub=r2(sub);sr12Sub=r2(sr12Sub);kiddosSub=r2(kiddosSub);sr12Pot=r2(sr12Pot);kiddosPot=r2(kiddosPot);
- var pot=r2(sr12Pot+kiddosPot);
- return{jenis:jenis,qty:qty,sub:sub,pct:l.pct,kiddosPct:l.kiddosPct,pot:pot,total:r2(sub-pot),lines:lines,
-  sr12Sub:sr12Sub,kiddosSub:kiddosSub,sr12Pot:sr12Pot,kiddosPot:kiddosPot,hasSr12:hasSr12,hasKiddos:hasKiddos,mixed:hasSr12&&hasKiddos}}
+function totals(){return totalsFor(level())}
 function updateBar(){var t=totals();
  $("cnt").textContent=t.jenis+" jenis · "+t.qty+" item";$("tot").textContent=rp(t.total);
  $("bar").classList.toggle("show",t.qty>0);$("onlySel").textContent="Dipilih ("+t.jenis+")";
@@ -236,7 +319,8 @@ function updateBar(){var t=totals();
 function updateItem(id){var el=document.querySelector('.item[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]');if(!el)return;
  var p=byId[id],q=state.qty[id]||0;el.classList.toggle("sel",q>0);el.querySelector(".sub").textContent=itemSubText(p,q);
  var inp=el.querySelector(".qi");if(document.activeElement!==inp)inp.value=q||""}
-function setQty(id,q){q=parseInt(q,10);if(!(q>0))q=0;if(q>9999)q=9999;if(q)state.qty[id]=q;else delete state.qty[id];save();updateItem(id);updateBar()}
+function setQty(id,q){q=parseInt(q,10);if(!(q>0))q=0;if(q>9999)q=9999;if(q)state.qty[id]=q;else delete state.qty[id];save();
+ var switched=enforceLevelUnlock(true);updateItem(id);updateBar();renderPills();if(switched)renderList()}
 function breakdownLines(t,l){
  var word=cutWord(l),rows=[];
  rows.push({label:"Subtotal Normal",value:rp(t.sub)});
@@ -278,12 +362,12 @@ function copyText(){var txt=buildMsg();function fb(){var ta=document.createEleme
 $("nama").value=state.nama;
 $("nama").addEventListener("input",function(e){state.nama=e.target.value;if(state.nama.trim())e.target.classList.remove("err");save()});
 $("gudang").addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(!b)return;state.gudang=b.getAttribute("data-g");save();renderPills()});
-$("level").addEventListener("click",function(e){var b=e.target.closest("[data-l]");if(!b)return;state.level=b.getAttribute("data-l");save();renderPills();renderList();updateBar()});
+$("level").addEventListener("click",function(e){var b=e.target.closest("[data-l]");if(!b||b.disabled)return;var id=b.getAttribute("data-l");if(isLevelLocked(id))return;state.level=id;save();renderPills();renderList();updateBar()});
 $("chips").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;ui.cat=b.getAttribute("data-c");renderChips();renderList()});
 $("q").addEventListener("input",function(e){ui.q=e.target.value;renderList()});
 $("onlySel").addEventListener("click",function(){ui.onlySel=!ui.onlySel;updateBar();renderList()});
 $("reset").addEventListener("click",function(){if(!Object.keys(state.qty).length&&!state.nama){toast("Form sudah kosong");return}
- if(confirm("Hapus semua jumlah order yang sudah diisi?")){state.qty={};ui.onlySel=false;save();renderList();updateBar();toast("Order direset")}});
+ if(confirm("Hapus semua jumlah order yang sudah diisi?")){state.qty={};ui.onlySel=false;enforceLevelUnlock(true);save();renderPills();renderList();updateBar();toast("Order direset")}});
 $("list").addEventListener("click",function(e){var b=e.target.closest(".qb");if(!b)return;var id=b.closest(".item").getAttribute("data-id");var q=state.qty[id]||0;
  setQty(id,b.classList.contains("plus")?q+1:q-1);if(ui.onlySel&&!(state.qty[id]>0)){renderList()}});
 $("list").addEventListener("input",function(e){if(!e.target.classList.contains("qi"))return;var id=e.target.closest(".item").getAttribute("data-id");setQty(id,e.target.value)});
@@ -292,7 +376,82 @@ $("list").addEventListener("change",function(e){if(e.target.classList.contains("
 $("ring").addEventListener("click",openModal);$("close").addEventListener("click",closeModal);
 $("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeModal()});
 $("copy").addEventListener("click",copyText);$("wa").addEventListener("click",sendWA);$("wa2").addEventListener("click",sendWA);
-renderPills();renderChips();renderList();updateBar();
+enforceLevelUnlock(false);renderPills();renderChips();renderList();updateBar();
+</script>
+<script>
+(function(){
+var INSTALL_KEY="sr12_install_dismiss_v1";
+var deferredPrompt=null;
+var refreshing=false;
+function isStandalone(){
+ try{if(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)return true}catch(e){}
+ return window.navigator.standalone===true;
+}
+function isIos(){
+ var ua=navigator.userAgent||"";
+ if(/iphone|ipad|ipod/i.test(ua))return true;
+ return navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1;
+}
+function dismissed(){try{return localStorage.getItem(INSTALL_KEY)==="1"}catch(e){return false}}
+function hideInstall(){var b=$("installBanner");if(b)b.classList.remove("show")}
+function showInstall(kind){
+ if(isStandalone()||dismissed()){hideInstall();return}
+ var banner=$("installBanner"),btn=$("installBtn"),title=$("installTitle"),text=$("installText");
+ if(!banner||!btn)return;
+ if(kind==="ios"){
+  title.textContent="Pasang di iPhone";
+  text.textContent="Tambahkan ke Layar Utama agar form order lebih mudah dibuka.";
+  btn.textContent="Pasang di iPhone";
+ }else{
+  title.textContent="Pasang aplikasi";
+  text.textContent="Buka form order lebih cepat dari layar utama HP.";
+  btn.textContent="Pasang Aplikasi";
+ }
+ banner.classList.add("show");
+ banner.setAttribute("data-kind",kind);
+}
+function openIosGuide(){$("iosModal").classList.add("show");document.body.style.overflow="hidden"}
+function closeIosGuide(){$("iosModal").classList.remove("show");if(!$("modal").classList.contains("show"))document.body.style.overflow=""}
+$("installDismiss").addEventListener("click",function(){try{localStorage.setItem(INSTALL_KEY,"1")}catch(e){}hideInstall()});
+$("installBtn").addEventListener("click",function(){
+ var kind=$("installBanner").getAttribute("data-kind");
+ if(kind==="ios"){openIosGuide();return}
+ if(!deferredPrompt)return;
+ deferredPrompt.prompt();
+ deferredPrompt.userChoice.then(function(){deferredPrompt=null;hideInstall()}).catch(function(){deferredPrompt=null});
+});
+$("iosClose").addEventListener("click",closeIosGuide);
+$("iosDone").addEventListener("click",closeIosGuide);
+$("iosModal").addEventListener("click",function(e){if(e.target===$("iosModal"))closeIosGuide()});
+window.addEventListener("beforeinstallprompt",function(e){
+ e.preventDefault();
+ deferredPrompt=e;
+ if(!isIos())showInstall("android");
+});
+window.addEventListener("appinstalled",function(){deferredPrompt=null;hideInstall()});
+if(isStandalone())hideInstall();
+else if(isIos())showInstall("ios");
+if("serviceWorker" in navigator){
+ window.addEventListener("load",function(){
+  var hadController=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("./sw.js",{scope:"./"}).then(function(reg){
+   if(reg.waiting&&hadController){$("updateBanner").classList.add("show")}
+   reg.addEventListener("updatefound",function(){
+    var sw=reg.installing;if(!sw)return;
+    sw.addEventListener("statechange",function(){
+     if(sw.state==="installed"&&navigator.serviceWorker.controller){$("updateBanner").classList.add("show")}
+    });
+   });
+  }).catch(function(){});
+  navigator.serviceWorker.addEventListener("controllerchange",function(){
+   if(refreshing)return;
+   if(!hadController){hadController=true;return}
+   $("updateBanner").classList.add("show");
+  });
+ });
+}
+$("updateReload").addEventListener("click",function(){refreshing=true;window.location.reload()});
+})();
 </script>
 </body>
 </html>
