@@ -50,6 +50,8 @@ input[type=text]:focus,input[type=search]:focus{border-color:var(--g);box-shadow
 .pills{display:flex;flex-wrap:wrap;gap:8px}
 .pill{border:1.5px solid var(--bd);background:#fff;border-radius:999px;padding:10px 14px;font-size:14px;cursor:pointer;min-height:44px;color:var(--tx)}
 .pill.on{background:var(--g);border-color:var(--g);color:#fff;font-weight:600}
+.pill.off,.pill:disabled{opacity:.48;cursor:not-allowed;background:#f3f4f6;color:#9ca3af;border-color:#e5e7eb}
+.note.lock{color:#9a3412;background:#fff7ed;border:1px solid #fed7aa;border-radius:10px;padding:8px 10px}
 details{margin-top:12px;background:#f9fafb;border-radius:10px;padding:10px 12px;font-size:13px}
 details summary{cursor:pointer;font-weight:600;color:var(--gd)}
 details ul{margin:8px 0 0;padding-left:18px}
@@ -140,6 +142,7 @@ footer{text-align:center;color:var(--mu);font-size:12px;padding:16px}
 <label class="lb">Level / Diskon</label>
 <div class="pills" id="level"></div>
 <p class="note" id="tierNote"></p>
+<p class="note lock" id="unlockNote" hidden></p>
 <details>
 <summary>Minimal order pertama (Kode Etik)</summary>
 <ul>
@@ -213,6 +216,7 @@ try{var s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&typeof s==="object
  if(LEVELS.some(function(l){return l.id===s.level}))state.level=s.level;
  if(s.qty&&typeof s.qty==="object"){for(var k in s.qty){var v=parseInt(s.qty[k],10);if(v>0&&PRODUCTS.some(function(p){return p.id===k}))state.qty[k]=v;}}
 }}catch(e){}
+var MIN_NET_UNLOCK=500000;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}}
 var $=function(id){return document.getElementById(id)};
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
@@ -244,10 +248,45 @@ function tierNoteText(l){
 }
 var byId={};PRODUCTS.forEach(function(p){byId[p.id]=p});
 var cats=[];PRODUCTS.forEach(function(p){if(cats.indexOf(p.c)<0)cats.push(p.c)});cats.sort(function(a,b){return a.localeCompare(b)});
+function levelById(id){for(var i=0;i<LEVELS.length;i++)if(LEVELS[i].id===id)return LEVELS[i];return LEVELS[2]}
+function totalsFor(l){var jenis=0,qty=0,sub=0,lines=[],sr12Sub=0,kiddosSub=0,sr12Pot=0,kiddosPot=0,hasSr12=false,hasKiddos=false;
+ PRODUCTS.forEach(function(p){var q=state.qty[p.id]||0;if(q>0){
+  jenis++;qty+=q;var st=r2(p.p*q);var kid=isKiddos(p);var pct=itemPct(p,l);var pot=r2(st*pct/100);var pay=r2(st-pot);
+  sub+=st;if(kid){hasKiddos=true;kiddosSub+=st;kiddosPot+=pot}else{hasSr12=true;sr12Sub+=st;sr12Pot+=pot}
+  lines.push({p:p,q:q,st:st,kid:kid,pct:pct,pot:pot,pay:pay})}});
+ sub=r2(sub);sr12Sub=r2(sr12Sub);kiddosSub=r2(kiddosSub);sr12Pot=r2(sr12Pot);kiddosPot=r2(kiddosPot);
+ var pot=r2(sr12Pot+kiddosPot);
+ return{jenis:jenis,qty:qty,sub:sub,pct:l.pct,kiddosPct:l.kiddosPct,pot:pot,total:r2(sub-pot),lines:lines,
+  sr12Sub:sr12Sub,kiddosSub:kiddosSub,sr12Pot:sr12Pot,kiddosPot:kiddosPot,hasSr12:hasSr12,hasKiddos:hasKiddos,mixed:hasSr12&&hasKiddos}}
+function netAt(id){return totalsFor(levelById(id)).total}
+function isLevelLocked(id){return (id==="subagen"||id==="agen")&&netAt(id)<MIN_NET_UNLOCK}
+function enforceLevelUnlock(showToast){
+ if((state.level==="subagen"||state.level==="agen")&&isLevelLocked(state.level)){
+  state.level="reseller";save();
+  if(showToast)toast("Total setelah potongan di bawah Rp500.000. Level kembali ke Reseller 20% / Kiddos 18%.");
+  return true;
+ }
+ return false;
+}
+function unlockNoteText(){
+ var subLocked=isLevelLocked("subagen"),agenLocked=isLevelLocked("agen");
+ if(!subLocked&&!agenLocked)return"";
+ var msg="Potongan 30% & 40% aktif setelah total belanja setelah potongan minimal Rp500.000. Di bawah itu otomatis memakai potongan Reseller 20% / Kiddos 18%.";
+ if(subLocked){
+  var needSub=r2(MIN_NET_UNLOCK-netAt("subagen"));
+  if(needSub>0)msg+=" Kurang "+rp(needSub)+" lagi setelah potongan Sub Agen untuk membuka 30%.";
+ }else if(agenLocked){
+  var needAgen=r2(MIN_NET_UNLOCK-netAt("agen"));
+  if(needAgen>0)msg+=" Sub Agen 30% sudah terbuka. Kurang "+rp(needAgen)+" lagi setelah potongan Agen untuk membuka 40%.";
+ }
+ return msg;
+}
 function renderPills(){
  $("gudang").innerHTML=GUDANG.map(function(g){return'<button type="button" class="pill'+(state.gudang===g?' on':'')+'" data-g="'+g+'">'+g+'</button>'}).join("");
- $("level").innerHTML=LEVELS.map(function(l){return'<button type="button" class="pill'+(state.level===l.id?' on':'')+'" data-l="'+l.id+'">'+esc(levelPillLabel(l))+'</button>'}).join("");
+ $("level").innerHTML=LEVELS.map(function(l){var locked=isLevelLocked(l.id);
+  return'<button type="button" class="pill'+(state.level===l.id?' on':'')+(locked?' off':'')+'" data-l="'+l.id+'"'+(locked?' disabled aria-disabled="true"':'')+'>'+esc(levelPillLabel(l))+'</button>'}).join("");
  var note=$("tierNote");if(note)note.textContent=tierNoteText(level());
+ var unlock=$("unlockNote");if(unlock){var txt=unlockNoteText();unlock.textContent=txt;unlock.hidden=!txt}
 }
 function renderChips(){
  $("chips").innerHTML=["Semua"].concat(cats).map(function(c){return'<button type="button" class="chip'+(ui.cat===c?' on':'')+'" data-c="'+esc(c)+'">'+esc(c)+'</button>'}).join("");
@@ -272,16 +311,7 @@ function renderList(){
  var h="",last=null;arr.forEach(function(p){if(p.c!==last){h+='<div class="cat">'+esc(p.c)+'</div>';last=p.c}h+=itemHTML(p)});
  $("list").innerHTML=h;
 }
-function totals(){var jenis=0,qty=0,sub=0,lines=[],l=level();
- var sr12Sub=0,kiddosSub=0,sr12Pot=0,kiddosPot=0,hasSr12=false,hasKiddos=false;
- PRODUCTS.forEach(function(p){var q=state.qty[p.id]||0;if(q>0){
-  jenis++;qty+=q;var st=r2(p.p*q);var kid=isKiddos(p);var pct=itemPct(p,l);var pot=r2(st*pct/100);var pay=r2(st-pot);
-  sub+=st;if(kid){hasKiddos=true;kiddosSub+=st;kiddosPot+=pot}else{hasSr12=true;sr12Sub+=st;sr12Pot+=pot}
-  lines.push({p:p,q:q,st:st,kid:kid,pct:pct,pot:pot,pay:pay})}});
- sub=r2(sub);sr12Sub=r2(sr12Sub);kiddosSub=r2(kiddosSub);sr12Pot=r2(sr12Pot);kiddosPot=r2(kiddosPot);
- var pot=r2(sr12Pot+kiddosPot);
- return{jenis:jenis,qty:qty,sub:sub,pct:l.pct,kiddosPct:l.kiddosPct,pot:pot,total:r2(sub-pot),lines:lines,
-  sr12Sub:sr12Sub,kiddosSub:kiddosSub,sr12Pot:sr12Pot,kiddosPot:kiddosPot,hasSr12:hasSr12,hasKiddos:hasKiddos,mixed:hasSr12&&hasKiddos}}
+function totals(){return totalsFor(level())}
 function updateBar(){var t=totals();
  $("cnt").textContent=t.jenis+" jenis · "+t.qty+" item";$("tot").textContent=rp(t.total);
  $("bar").classList.toggle("show",t.qty>0);$("onlySel").textContent="Dipilih ("+t.jenis+")";
@@ -289,7 +319,8 @@ function updateBar(){var t=totals();
 function updateItem(id){var el=document.querySelector('.item[data-id="'+(window.CSS&&CSS.escape?CSS.escape(id):id)+'"]');if(!el)return;
  var p=byId[id],q=state.qty[id]||0;el.classList.toggle("sel",q>0);el.querySelector(".sub").textContent=itemSubText(p,q);
  var inp=el.querySelector(".qi");if(document.activeElement!==inp)inp.value=q||""}
-function setQty(id,q){q=parseInt(q,10);if(!(q>0))q=0;if(q>9999)q=9999;if(q)state.qty[id]=q;else delete state.qty[id];save();updateItem(id);updateBar()}
+function setQty(id,q){q=parseInt(q,10);if(!(q>0))q=0;if(q>9999)q=9999;if(q)state.qty[id]=q;else delete state.qty[id];save();
+ var switched=enforceLevelUnlock(true);updateItem(id);updateBar();renderPills();if(switched)renderList()}
 function breakdownLines(t,l){
  var word=cutWord(l),rows=[];
  rows.push({label:"Subtotal Normal",value:rp(t.sub)});
@@ -331,12 +362,12 @@ function copyText(){var txt=buildMsg();function fb(){var ta=document.createEleme
 $("nama").value=state.nama;
 $("nama").addEventListener("input",function(e){state.nama=e.target.value;if(state.nama.trim())e.target.classList.remove("err");save()});
 $("gudang").addEventListener("click",function(e){var b=e.target.closest("[data-g]");if(!b)return;state.gudang=b.getAttribute("data-g");save();renderPills()});
-$("level").addEventListener("click",function(e){var b=e.target.closest("[data-l]");if(!b)return;state.level=b.getAttribute("data-l");save();renderPills();renderList();updateBar()});
+$("level").addEventListener("click",function(e){var b=e.target.closest("[data-l]");if(!b||b.disabled)return;var id=b.getAttribute("data-l");if(isLevelLocked(id))return;state.level=id;save();renderPills();renderList();updateBar()});
 $("chips").addEventListener("click",function(e){var b=e.target.closest("[data-c]");if(!b)return;ui.cat=b.getAttribute("data-c");renderChips();renderList()});
 $("q").addEventListener("input",function(e){ui.q=e.target.value;renderList()});
 $("onlySel").addEventListener("click",function(){ui.onlySel=!ui.onlySel;updateBar();renderList()});
 $("reset").addEventListener("click",function(){if(!Object.keys(state.qty).length&&!state.nama){toast("Form sudah kosong");return}
- if(confirm("Hapus semua jumlah order yang sudah diisi?")){state.qty={};ui.onlySel=false;save();renderList();updateBar();toast("Order direset")}});
+ if(confirm("Hapus semua jumlah order yang sudah diisi?")){state.qty={};ui.onlySel=false;enforceLevelUnlock(true);save();renderPills();renderList();updateBar();toast("Order direset")}});
 $("list").addEventListener("click",function(e){var b=e.target.closest(".qb");if(!b)return;var id=b.closest(".item").getAttribute("data-id");var q=state.qty[id]||0;
  setQty(id,b.classList.contains("plus")?q+1:q-1);if(ui.onlySel&&!(state.qty[id]>0)){renderList()}});
 $("list").addEventListener("input",function(e){if(!e.target.classList.contains("qi"))return;var id=e.target.closest(".item").getAttribute("data-id");setQty(id,e.target.value)});
@@ -345,7 +376,7 @@ $("list").addEventListener("change",function(e){if(e.target.classList.contains("
 $("ring").addEventListener("click",openModal);$("close").addEventListener("click",closeModal);
 $("modal").addEventListener("click",function(e){if(e.target===$("modal"))closeModal()});
 $("copy").addEventListener("click",copyText);$("wa").addEventListener("click",sendWA);$("wa2").addEventListener("click",sendWA);
-renderPills();renderChips();renderList();updateBar();
+enforceLevelUnlock(false);renderPills();renderChips();renderList();updateBar();
 </script>
 <script>
 (function(){

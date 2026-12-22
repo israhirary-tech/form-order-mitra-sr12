@@ -1,7 +1,7 @@
 /* Form Order Mitra SR12 — service worker
    Network-first for HTML so mitra get latest prices/SKUs from GitHub Pages.
    Cache-first for the app shell (manifest + icons) with offline fallback. */
-var CACHE = "sr12-order-shell-v1";
+var CACHE = "sr12-order-shell-v2";
 var SHELL = [
   "./",
   "./index.html",
